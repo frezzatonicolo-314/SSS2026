@@ -1,0 +1,37 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    command: start-dev
+    env_file:
+      - .env
+    ports:
+      - "8080:8080"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    expose:
+      - "8000"
+    depends_on:
+      - keycloak
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    expose:
+      - "80"
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+      - keycloak
+
+  nginx:
+    image: banking-proxy:v1
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend

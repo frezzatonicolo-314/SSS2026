@@ -1,0 +1,10 @@
+FROM node
+WORKDIR /app
+COPY . .
+RUN npm i
+RUN ng build
+RUN ./node_modules/.bin/ng build
+
+#Runtime stage
+FROM ngix
+COPY --from=build /app/dist/SomeBankingApp-main
